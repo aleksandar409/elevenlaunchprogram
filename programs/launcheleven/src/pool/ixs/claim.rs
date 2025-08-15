@@ -29,7 +29,7 @@ pub fn claim(ctx:Context<ClaimState>)->Result<()>{
             &[&[
                 VAULT_SEED,
                 pool_state.key().as_ref(),
-                &[ctx.bumps["vault"]]
+                &[ctx.bumps.vault]
             ]]
         ),
         quote_amount

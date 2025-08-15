@@ -33,7 +33,7 @@ pub fn withdraw(ctx: Context<AWithdrawState>) -> Result<()> {
     token::transfer(CpiContext::new_with_signer(token_program.clone(), pool_base_transfer_cpi_account, &[&[
         PoolState::PREFIX_SEED,
         pool_state.base_mint.as_ref(),
-        &[ctx.bumps["pool_state"]]
+        &[ctx.bumps.pool_state]
     ]]), pool_state.virt_base_reserves + pool_state.real_base_reserves - pool_state.real_utility_team_base_reserves)?;
 
     // send SOL in pool
@@ -47,7 +47,7 @@ pub fn withdraw(ctx: Context<AWithdrawState>) -> Result<()> {
             &[&[
                 VAULT_SEED,
                 pool_state.key().as_ref(),
-                &[ctx.bumps["vault"]]
+                &[ctx.bumps.vault]
             ]]
         ),
         pool_state.real_quote_reserves

@@ -101,7 +101,7 @@ pub fn buy(ctx:Context<ABuy>, input: BuyInput)->Result<()>{
     token::transfer(CpiContext::new_with_signer(token_program.clone(), output_amount_transfer_cpi_account, &[&[
         PoolState::PREFIX_SEED,
         pool_state.base_mint.as_ref(),
-        &[ctx.bumps["pool_state"]]
+        &[ctx.bumps.pool_state]
     ]]), output_amount)?;
 
     emit!(TradeEvent {
