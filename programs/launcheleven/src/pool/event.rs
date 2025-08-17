@@ -3,11 +3,10 @@ use anchor_lang::prelude::*;
 #[event]
 pub struct CreateEvent {
     pub creator: Pubkey,
-    pub base_mint: Pubkey,
-    pub base_reserves: u64,
-    pub quote_reserves: u64,
+    pub is_shared: bool,
+    pub token_reserves: u64,
+    pub sol_reserves: u64,
     pub timestamp: i64,
-    pub total_token_supply: u64,
 }
 
 #[event]
