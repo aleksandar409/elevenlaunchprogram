@@ -12,9 +12,8 @@ pub fn init_main_state(ctx: Context<AInitMainState>) -> Result<()> {
 
     state.initialized = true;
     state.owner = ctx.accounts.owner.key();
-    state.fee_recipient = ctx.accounts.owner.key();
-    state.init_virt_quote_reserves = VIRT_SOL_RESERVE;    // default: 28 SOL
-    state.trading_fee = 2_000;   // default: 2%
+    state.fee_recipient = ctx.accounts.fee_recipient.key();
+    state.vault = ctx.accounts.vault.key();
     Ok(())
 }
 
@@ -22,6 +21,19 @@ pub fn init_main_state(ctx: Context<AInitMainState>) -> Result<()> {
 pub struct AInitMainState<'info> {
     #[account(mut)]
     pub owner: Signer<'info>,
+
+    #[account(
+        mut
+    )]
+    /// CHECK:
+    pub fee_recipient: AccountInfo<'info>,
+
+    #[account(
+        mut
+    )]
+    /// CHECK:
+    pub vault: AccountInfo<'info>,
+
     #[account(
         init,
         payer = owner,

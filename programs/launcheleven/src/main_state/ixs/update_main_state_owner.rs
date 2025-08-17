@@ -18,6 +18,7 @@ pub fn update_main_state(
 
     state.owner = ctx.accounts.new_owner.key();
     state.fee_recipient = ctx.accounts.fee_recipient.key();
+    state.vault = ctx.accounts.vault.key();
     state.trading_fee = input.trading_fee;
     
     Ok(())
@@ -46,5 +47,12 @@ pub struct AUpdateMainState<'info> {
     )]
     /// CHECK:
     pub new_owner: AccountInfo<'info>,
+
+    #[account(
+        mut
+    )]
+    /// CHECK:
+    pub vault: AccountInfo<'info>,
+
     pub system_program: Program<'info, System>,
 }

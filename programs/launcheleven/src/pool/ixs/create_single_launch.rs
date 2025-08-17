@@ -101,7 +101,7 @@ pub struct ACreateSingleLaunchPool<'info> {
     )]
     pub main_state: Box<Account<'info, MainState>>,
 
-    #[account(mut, address = main_state.owner)]
+    #[account(mut, address = main_state.vault)]
     /// CHECK: this should be set by admin
     pub vault: AccountInfo<'info>,
 

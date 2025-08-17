@@ -5,7 +5,7 @@ pub struct MainState {
     pub initialized: bool,
     pub owner: Pubkey,
     pub fee_recipient: Pubkey,
-    pub init_virt_quote_reserves: u64,
+    pub vault: Pubkey,
     pub trading_fee: u64,
 }
 
