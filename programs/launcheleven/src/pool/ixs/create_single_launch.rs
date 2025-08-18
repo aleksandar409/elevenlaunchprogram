@@ -16,7 +16,6 @@ use anchor_spl::{
 #[derive(AnchorDeserialize, AnchorSerialize, Clone, Copy, Debug)]
 pub struct CreateSingleLaunchPoolInput {
     pub sol_liquidity: u64,
-    pub token_hold: u64,
     pub token_liquidity: u64,
 }
 
@@ -64,7 +63,7 @@ pub fn create_single_launch(ctx: Context<ACreateSingleLaunchPool>, input: Create
 
     token::transfer(
         CpiContext::new(token_program.to_account_info(), base_transfer_cpi_accounts),
-        input.token_hold,
+        input.token_liquidity,
     )?;
 
     system_program::transfer(
@@ -79,8 +78,9 @@ pub fn create_single_launch(ctx: Context<ACreateSingleLaunchPool>, input: Create
 
     emit!(CreateEvent {
         creator: ctx.accounts.creator.key(), 
+        base_mint: ctx.accounts.base_mint.key(),
         is_shared: false,
-        token_reserves: input.token_hold, 
+        token_reserves: input.token_liquidity, 
         sol_reserves: input.sol_liquidity, 
         timestamp: Clock::get()?.unix_timestamp,
     });
@@ -132,7 +132,7 @@ pub struct ACreateSingleLaunchPool<'info> {
         payer=creator,
         associated_token::mint = base_mint,
         associated_token::authority = creator,
-        constraint = check_balance_on_pool_creator(creator_base_ata.as_ref(), input.token_hold) @ PumpFunError::InsufficientFund
+        constraint = check_balance_on_pool_creator(creator_base_ata.as_ref(), input.token_liquidity) @ PumpFunError::InsufficientFund
     )]
     pub creator_base_ata: Box<Account<'info, TokenAccount>>,
 

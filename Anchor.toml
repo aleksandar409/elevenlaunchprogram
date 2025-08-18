@@ -3,13 +3,13 @@ seeds = false
 skip-lint = false
 
 [programs.localnet]
-launcheleven = "97ctRgSfAgcmnRd5VxcimvuEgasZDFFGDaLpWFebNERV"
+launcheleven = "7GiE7Hr2BenLR5JcSoNNZQzStk9VmnHydTzdr1gDCnQv"
 
 [programs.devnet]
-launcheleven = "97ctRgSfAgcmnRd5VxcimvuEgasZDFFGDaLpWFebNERV"
+launcheleven = "7GiE7Hr2BenLR5JcSoNNZQzStk9VmnHydTzdr1gDCnQv"
 
 [programs.mainnet]
-launcheleven = "97ctRgSfAgcmnRd5VxcimvuEgasZDFFGDaLpWFebNERV"
+launcheleven = "7GiE7Hr2BenLR5JcSoNNZQzStk9VmnHydTzdr1gDCnQv"
 
 [registry]
 url = "https://api.apr.dev"
