@@ -24,7 +24,7 @@ pub fn buy(ctx:Context<ABuy>, input: BuyInput)->Result<()>{
 
     let user_info = &mut ctx.accounts.user_info;
 
-    let slot_amount = input.amount.checked_div(pool_state.price_per_slot);
+    let slot_amount = input.amount.checked_div(pool_state.price_per_slot).unwrap();
 
     user_info.slot = user_info.slot + slot_amount;
     pool_state.liquidity = pool_state.liquidity + input.amount;

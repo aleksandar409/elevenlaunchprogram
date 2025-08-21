@@ -6,12 +6,12 @@ use crate::{
 };
 use anchor_lang::{prelude::*, system_program};
 use anchor_spl::{
-    // associated_token::AssociatedToken,
+    associated_token::AssociatedToken,
     token::{self, Mint, Token, TokenAccount, Transfer},
 };
 
 #[derive(AnchorDeserialize, AnchorSerialize, Clone, Copy, Debug)]
-pub struct CreatePoolInput {
+pub struct CreateSharedLaunchPoolInput {
     pub price_per_slot: u64,
     pub tokens_per_slot: u64,
     pub hardcap: u64,
@@ -20,7 +20,7 @@ pub struct CreatePoolInput {
     pub end_time: i64,
 }
 
-pub fn create_shared_launch(ctx: Context<ACreatePool>, input: CreatePoolInput) -> Result<()> {
+pub fn create_shared_launch(ctx: Context<ACreateSharedLaunchPool>, input: CreateSharedLaunchPoolInput) -> Result<()> {
     let main_state = &mut ctx.accounts.main_state;
     require!(main_state.initialized.eq(&true), LaunchElevenError::Uninitialized);
 
@@ -64,8 +64,8 @@ pub fn create_shared_launch(ctx: Context<ACreatePool>, input: CreatePoolInput) -
 }
 
 #[derive(Accounts)]
-#[instruction(input: CreatePoolInput)]
-pub struct ACreatePool<'info> {
+#[instruction(input: CreateSharedLaunchPoolInput)]
+pub struct ACreateSharedLaunchPool<'info> {
     #[account(mut)]
     pub creator: Signer<'info>,
 
@@ -95,7 +95,7 @@ pub struct ACreatePool<'info> {
         payer=creator,
         associated_token::mint = base_mint,
         associated_token::authority = creator,
-        constraint = check_balance_on_pool_creator(creator_base_ata.as_ref(), input.base_amount) @ LaunchElevenError::InsufficientFund
+        constraint = check_balance_on_pool_creator(creator_base_ata.as_ref(), input.token_liq + input.token_share) @ LaunchElevenError::InsufficientFund
     )]
     pub creator_base_ata: Box<Account<'info, TokenAccount>>,
 
@@ -107,7 +107,7 @@ pub struct ACreatePool<'info> {
     )]
     pub reserver_base_ata: Box<Account<'info, TokenAccount>>,
 
-    // pub associated_token_program: Program<'info, AssociatedToken>,
+    pub associated_token_program: Program<'info, AssociatedToken>,
     pub token_program: Program<'info, Token>,
     pub system_program: Program<'info, System>,
 }

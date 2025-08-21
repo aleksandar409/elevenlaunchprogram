@@ -1,5 +1,5 @@
 use anchor_lang::prelude::*;
-use anchor_spl::{associated_token::AssociatedToken, token::{self,Mint, Token, Transfer}};
+use anchor_spl::{associated_token::AssociatedToken, token::{self,Mint, Token, Transfer, TokenAccount}};
 use crate::{
     constants::{USER_SEED, VAULT_SEED}, error::LaunchElevenError, main_state, MainState, PoolState, UserInfo
 };
@@ -16,8 +16,9 @@ pub fn claim(ctx:Context<ClaimState>)->Result<()>{
 
     let user_info = &mut ctx.accounts.user_info;
     require!(user_info.slot > 0, LaunchElevenError::InsufficientFund);
-    let token_amount = user_info.slot.checked_mul(pool_state.tokens_per_slot);
+    let token_amount = user_info.slot.checked_mul(pool_state.tokens_per_slot).unwrap();
 
+    let buyer = ctx.accounts.buyer.to_account_info();
     //transfer
     let base_transfer_cpi_accounts = Transfer {
         from: ctx.accounts.reserver_base_ata.to_account_info(),
@@ -26,8 +27,8 @@ pub fn claim(ctx:Context<ClaimState>)->Result<()>{
     };
 
     token::transfer(
-        CpiContext::new(token_program.to_account_info(), base_transfer_cpi_accounts),
-        input.token_percent_sell_thresold + input.token_percent_liq_thresold,
+        CpiContext::new(ctx.accounts.token_program.to_account_info(), base_transfer_cpi_accounts),
+        token_amount,
     )?;    
 
     user_info.slot = 0;
@@ -86,4 +87,5 @@ pub struct ClaimState<'info> {
 
     pub associated_token_program: Program<'info, AssociatedToken>,
     pub token_program: Program<'info, Token>,
+    pub system_program: Program<'info, System>,
 }
