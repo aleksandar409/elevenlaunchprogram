@@ -1,7 +1,7 @@
 use anchor_lang::prelude::error_code;
 
 #[error_code]
-pub enum PumpFunError {
+pub enum LaunchElevenError {
     #[msg("Uninitialized")]
     Uninitialized,
 

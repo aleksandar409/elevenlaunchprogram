@@ -1,14 +1,13 @@
 use crate::{
-    constants::{VIRT_SOL_RESERVE},
     MainState,
-    error::PumpFunError
+    error::LaunchElevenError
 };
 use anchor_lang::prelude::*;
 use std::str::FromStr;
 
 pub fn init_main_state(ctx: Context<AInitMainState>) -> Result<()> {
     let state = &mut ctx.accounts.main_state;
-    require!(state.initialized.eq(&false), PumpFunError::AlreadyInitialized);
+    require!(state.initialized.eq(&false), LaunchElevenError::AlreadyInitialized);
 
     state.initialized = true;
     state.owner = ctx.accounts.owner.key();

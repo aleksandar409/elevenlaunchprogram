@@ -26,12 +26,12 @@ pub mod launcheleven {
         main_state::update_main_state(ctx, input)
     }
 
-    // pub fn create_pool(ctx: Context<ACreatePool>, input: CreatePoolInput) -> Result<()> {
-    //     pool::create_pool(ctx, input)
-    // }
-
     pub fn create_single_launch(ctx: Context<ACreateSingleLaunchPool>, input: CreateSingleLaunchPoolInput) -> Result<()> {
         pool::create_single_launch(ctx, input)
+    }
+
+    pub fn create_shared_launch(ctx: Context<ACreateSharedLaunchPool>, input: CreateSharedLaunchPoolInput) -> Result<()> {
+        pool::create_shared_launch(ctx, input)
     }
 
     pub fn buy(ctx: Context<ABuy>, input: BuyInput) -> Result<()> {

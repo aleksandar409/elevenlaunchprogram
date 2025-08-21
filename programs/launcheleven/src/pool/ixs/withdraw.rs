@@ -1,6 +1,6 @@
 use crate::{
     constants::{NATIVE_MINT_STR, VAULT_SEED}, 
-    error::PumpFunError, 
+    error::LaunchElevenError, 
     MainState,
     PoolState
 };
@@ -17,9 +17,9 @@ pub fn withdraw(ctx: Context<AWithdrawState>) -> Result<()> {
     
     let main_state = &ctx.accounts.main_state;
 
-    require!(main_state.initialized.eq(&true), PumpFunError::Uninitialized);
+    require!(main_state.initialized.eq(&true), LaunchElevenError::Uninitialized);
     let pool_state = &ctx.accounts.pool_state;
-    require!(pool_state.complete.eq(&true), PumpFunError::BondingCurveIncomplete);
+    require!(pool_state.complete.eq(&true), LaunchElevenError::BondingCurveIncomplete);
 
     let admin_base_ata = ctx.accounts.admin_base_ata.to_account_info();
     let token_program = ctx.accounts.token_program.to_account_info();

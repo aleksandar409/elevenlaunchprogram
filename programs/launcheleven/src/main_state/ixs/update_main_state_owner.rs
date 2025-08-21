@@ -1,4 +1,4 @@
-use crate::{error::PumpFunError, MainState};
+use crate::{error::LaunchElevenError, MainState};
 use anchor_lang::prelude::*;
 
 #[derive(AnchorDeserialize, AnchorSerialize, Debug, Clone, Copy)]
@@ -11,10 +11,10 @@ pub fn update_main_state(
     input: UpdateMainStateInput,
 ) -> Result<()> {
     let state = &mut ctx.accounts.main_state;
-    require!(state.initialized.eq(&true), PumpFunError::Uninitialized);
+    require!(state.initialized.eq(&true), LaunchElevenError::Uninitialized);
 
     let owner = ctx.accounts.owner.to_account_info();
-    require!(state.owner.eq(&owner.key()), PumpFunError::NoAdmin);
+    require!(state.owner.eq(&owner.key()), LaunchElevenError::NoAdmin);
 
     state.owner = ctx.accounts.new_owner.key();
     state.fee_recipient = ctx.accounts.fee_recipient.key();
@@ -26,7 +26,7 @@ pub fn update_main_state(
 
 #[derive(Accounts)]
 pub struct AUpdateMainState<'info> {
-    #[account(mut, address = main_state.owner @ PumpFunError::Unauthorised)]
+    #[account(mut, address = main_state.owner @ LaunchElevenError::Unauthorised)]
     pub owner: Signer<'info>,
     #[account(
         mut,

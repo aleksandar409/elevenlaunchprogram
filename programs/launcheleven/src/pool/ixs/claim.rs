@@ -1,42 +1,36 @@
-use anchor_lang::{prelude::*, system_program};
-use anchor_spl::{associated_token::AssociatedToken, token::{self,Mint, Token}};
+use anchor_lang::prelude::*;
+use anchor_spl::{associated_token::AssociatedToken, token::{self,Mint, Token, Transfer}};
 use crate::{
-    constants::{USER_SEED, VAULT_SEED}, error::PumpFunError, main_state, MainState, PoolState, UserInfo
+    constants::{USER_SEED, VAULT_SEED}, error::LaunchElevenError, main_state, MainState, PoolState, UserInfo
 };
 
 pub fn claim(ctx:Context<ClaimState>)->Result<()>{
     let main_state = &mut ctx.accounts.main_state;
-    require!(main_state.initialized.eq(&true), PumpFunError::Uninitialized);
+    require!(main_state.initialized.eq(&true), LaunchElevenError::Uninitialized);
     
     let pool_state = &mut ctx.accounts.pool_state;
-    require!(pool_state.complete.eq(&false), PumpFunError::BondingCurveComplete);
+    require!(pool_state.complete.eq(&true), LaunchElevenError::BondingCurveIncomplete);
 
     let current_time = Clock::get()?.unix_timestamp;
-    require!(pool_state.end_time < current_time, PumpFunError::BondingCurveIncomplete);
+    require!(pool_state.end_time < current_time, LaunchElevenError::BondingCurveIncomplete);
 
     let user_info = &mut ctx.accounts.user_info;
-    let quote_amount = user_info.buy_quote_amount - user_info.buy_quote_fee_amount;
+    require!(user_info.slot > 0, LaunchElevenError::InsufficientFund);
+    let token_amount = user_info.slot.checked_mul(pool_state.tokens_per_slot);
 
-    require!(quote_amount > 0, PumpFunError::InsufficientFund);
+    //transfer
+    let base_transfer_cpi_accounts = Transfer {
+        from: ctx.accounts.reserver_base_ata.to_account_info(),
+        to: ctx.accounts.buyer_base_ata.to_account_info(),
+        authority: buyer.clone(),
+    };
 
-    system_program::transfer(
-        CpiContext::new_with_signer(
-            ctx.accounts.system_program.to_account_info(), 
-            system_program::Transfer {
-                from: ctx.accounts.vault.to_account_info(),
-                to: ctx.accounts.buyer.to_account_info(),
-            },
-            &[&[
-                VAULT_SEED,
-                pool_state.key().as_ref(),
-                &[ctx.bumps.vault]
-            ]]
-        ),
-        quote_amount
-    )?;
+    token::transfer(
+        CpiContext::new(token_program.to_account_info(), base_transfer_cpi_accounts),
+        input.token_percent_sell_thresold + input.token_percent_liq_thresold,
+    )?;    
 
-    user_info.buy_quote_amount = 0;
-    user_info.buy_quote_fee_amount = 0;
+    user_info.slot = 0;
 
     Ok(())
 }
@@ -62,16 +56,24 @@ pub struct ClaimState<'info> {
     )]
     pub pool_state: Box<Account<'info, PoolState>>,
 
-    #[account(
-        mut,
-        seeds = [VAULT_SEED, pool_state.key().as_ref()],
-        bump
-    )]
-    /// CHECK:
-    pub vault: AccountInfo<'info>,
-
     #[account(address = pool_state.base_mint)]
     pub base_mint: Box<Account<'info, Mint>>,
+
+    #[account(
+        init_if_needed,
+        payer = buyer,
+        associated_token::mint = base_mint,
+        associated_token::authority = pool_state,
+    )]
+    pub reserver_base_ata: Box<Account<'info, TokenAccount>>,
+
+    #[account(
+        init_if_needed,
+        payer = buyer,
+        associated_token::mint = base_mint,
+        associated_token::authority = buyer,
+    )]
+    pub buyer_base_ata: Box<Account<'info, TokenAccount>>,
 
     #[account(
         init_if_needed,
@@ -84,5 +86,4 @@ pub struct ClaimState<'info> {
 
     pub associated_token_program: Program<'info, AssociatedToken>,
     pub token_program: Program<'info, Token>,
-    pub system_program: Program<'info, System>,
 }
