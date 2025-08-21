@@ -65,9 +65,7 @@ pub fn buy(ctx:Context<ABuy>, input: BuyInput)->Result<()>{
 pub struct ABuy<'info> {
     #[account(mut)]
     pub buyer: Signer<'info>,
-    #[account(mut)]
-    /// CHECK: this should be set by admin
-    pub inf: AccountInfo<'info>,
+
     #[account(
         mut,
         seeds = [MainState::PREFIX_SEED],
