@@ -6,8 +6,9 @@ use crate::{
 };
 use anchor_lang::{prelude::*, system_program};
 use anchor_spl::{
-    associated_token::AssociatedToken,
-    token::{self, Mint, Token, TokenAccount, Transfer},
+    token_2022::{self, SyncNative, Token2022, TransferChecked},
+    token_interface::{Mint, TokenAccount},
+    associated_token::AssociatedToken
 };
 
 #[derive(AnchorDeserialize, AnchorSerialize, Clone, Copy, Debug)]
@@ -40,15 +41,28 @@ pub fn create_shared_launch(ctx: Context<ACreateSharedLaunchPool>, input: Create
     pool_state.token_share = input.token_share;
     pool_state.end_time = input.end_time;
 
-    let base_transfer_cpi_accounts = Transfer {
+    // let base_transfer_cpi_accounts = Transfer {
+    //     from: ctx.accounts.creator_base_ata.to_account_info(),
+    //     to: ctx.accounts.reserver_base_ata.to_account_info(),
+    //     authority: creator.clone(),
+    // };
+
+    // token::transfer(
+    //     CpiContext::new(token_program.to_account_info(), base_transfer_cpi_accounts),
+    //     input.token_liq + input.token_share,
+    // )?;
+
+    let base_transfer_cpi_accounts = TransferChecked {
         from: ctx.accounts.creator_base_ata.to_account_info(),
+        mint: ctx.accounts.base_mint.to_account_info(),
         to: ctx.accounts.reserver_base_ata.to_account_info(),
         authority: creator.clone(),
     };
 
-    token::transfer(
+    token_2022::transfer_checked(
         CpiContext::new(token_program.to_account_info(), base_transfer_cpi_accounts),
         input.token_liq + input.token_share,
+        ctx.accounts.base_mint.decimals
     )?;
 
     emit!(CreateEvent {
@@ -88,7 +102,7 @@ pub struct ACreateSharedLaunchPool<'info> {
     )]
     pub pool_state: Box<Account<'info, PoolState>>,
 
-    pub base_mint: Box<Account<'info, Mint>>,
+    pub base_mint: Box<InterfaceAccount<'info, Mint>>,
 
     #[account(
         init_if_needed,
@@ -97,7 +111,7 @@ pub struct ACreateSharedLaunchPool<'info> {
         associated_token::authority = creator,
         constraint = check_balance_on_pool_creator(creator_base_ata.as_ref(), input.token_liq + input.token_share) @ LaunchElevenError::InsufficientFund
     )]
-    pub creator_base_ata: Box<Account<'info, TokenAccount>>,
+    pub creator_base_ata: Box<InterfaceAccount<'info, TokenAccount>>,
 
     #[account(
         init_if_needed,
@@ -105,9 +119,9 @@ pub struct ACreateSharedLaunchPool<'info> {
         associated_token::mint = base_mint,
         associated_token::authority = pool_state,
     )]
-    pub reserver_base_ata: Box<Account<'info, TokenAccount>>,
+    pub reserver_base_ata: Box<InterfaceAccount<'info, TokenAccount>>,
 
     pub associated_token_program: Program<'info, AssociatedToken>,
-    pub token_program: Program<'info, Token>,
+    pub token_program: Program<'info, Token2022>,
     pub system_program: Program<'info, System>,
 }
