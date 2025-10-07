@@ -16,7 +16,7 @@ pub fn claim(ctx:Context<ClaimState>)->Result<()>{
 
     let user_info = &mut ctx.accounts.user_info;
     require!(user_info.slot > 0, LaunchElevenError::InsufficientFund);
-    let token_amount = user_info.slot.checked_mul(pool_state.tokens_per_slot).unwrap();
+    let token_amount = user_info.slot;
 
     let buyer = ctx.accounts.buyer.to_account_info();
     //transfer

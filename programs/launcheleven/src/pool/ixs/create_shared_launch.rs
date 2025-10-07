@@ -13,8 +13,7 @@ use anchor_spl::{
 
 #[derive(AnchorDeserialize, AnchorSerialize, Clone, Copy, Debug)]
 pub struct CreateSharedLaunchPoolInput {
-    pub price_per_slot: u64,
-    pub tokens_per_slot: u64,
+    pub price_by_sol: u64,
     pub hardcap: u64,
     pub token_liq: u64,
     pub token_share: u64,
@@ -34,8 +33,7 @@ pub fn create_shared_launch(ctx: Context<ACreateSharedLaunchPool>, input: Create
 
     pool_state.owner = creator.key();
     pool_state.base_mint = creator_base_ata.mint;
-    pool_state.price_per_slot = input.price_per_slot;
-    pool_state.tokens_per_slot = input.tokens_per_slot;
+    pool_state.price_by_sol = input.price_by_sol;
     pool_state.hardcap = input.hardcap;
     pool_state.token_liq = input.token_liq;
     pool_state.token_share = input.token_share;

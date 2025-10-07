@@ -4,8 +4,7 @@ use anchor_lang::prelude::*;
 pub struct PoolState {
     pub owner: Pubkey,
     pub base_mint: Pubkey,
-    pub price_per_slot: u64,
-    pub tokens_per_slot: u64,
+    pub price_by_sol: u64,
     pub hardcap: u64,
     pub token_liq: u64,
     pub token_share: u64,
