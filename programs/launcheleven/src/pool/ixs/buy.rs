@@ -1,5 +1,9 @@
 use anchor_lang::{prelude::*, system_program};
-use anchor_spl::{associated_token::AssociatedToken, token::{self,Mint, Token, Transfer}};
+use anchor_spl::{
+    token_2022::{self, SyncNative, Token2022, TransferChecked},
+    token_interface::{Mint, TokenAccount},
+    associated_token::AssociatedToken
+};
 use crate::{
     constants::{USER_SEED, VAULT_SEED}, error::LaunchElevenError, main_state, pool, CompleteEvent, MainState, PoolState, TradeEvent, UserInfo
 };
