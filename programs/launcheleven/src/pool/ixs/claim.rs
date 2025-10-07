@@ -1,5 +1,9 @@
 use anchor_lang::prelude::*;
-use anchor_spl::{associated_token::AssociatedToken, token::{self,Mint, Token, Transfer, TokenAccount}};
+use anchor_spl::{
+    token_2022::{self, SyncNative, Token2022, TransferChecked},
+    token_interface::{Mint, TokenAccount},
+    associated_token::AssociatedToken
+};
 use crate::{
     constants::{USER_SEED, VAULT_SEED}, error::LaunchElevenError, main_state, MainState, PoolState, UserInfo
 };
@@ -20,16 +24,28 @@ pub fn claim(ctx:Context<ClaimState>)->Result<()>{
 
     let buyer = ctx.accounts.buyer.to_account_info();
     //transfer
-    let base_transfer_cpi_accounts = Transfer {
+    // let base_transfer_cpi_accounts = Transfer {
+    //     from: ctx.accounts.reserver_base_ata.to_account_info(),
+    //     to: ctx.accounts.buyer_base_ata.to_account_info(),
+    //     authority: buyer.clone(),
+    // };
+
+    // token::transfer(
+    //     CpiContext::new(ctx.accounts.token_program.to_account_info(), base_transfer_cpi_accounts),
+    //     token_amount,
+    // )?;    
+    let base_transfer_cpi_accounts = TransferChecked {
         from: ctx.accounts.reserver_base_ata.to_account_info(),
+        mint: ctx.accounts.base_mint.to_account_info(),
         to: ctx.accounts.buyer_base_ata.to_account_info(),
         authority: buyer.clone(),
     };
 
-    token::transfer(
+    token_2022::transfer_checked(
         CpiContext::new(ctx.accounts.token_program.to_account_info(), base_transfer_cpi_accounts),
         token_amount,
-    )?;    
+        ctx.accounts.base_mint.decimals
+    )?;
 
     user_info.slot = 0;
 
@@ -58,7 +74,7 @@ pub struct ClaimState<'info> {
     pub pool_state: Box<Account<'info, PoolState>>,
 
     #[account(address = pool_state.base_mint)]
-    pub base_mint: Box<Account<'info, Mint>>,
+    pub base_mint: Box<InterfaceAccount<'info, Mint>>,
 
     #[account(
         init_if_needed,
@@ -66,7 +82,7 @@ pub struct ClaimState<'info> {
         associated_token::mint = base_mint,
         associated_token::authority = pool_state,
     )]
-    pub reserver_base_ata: Box<Account<'info, TokenAccount>>,
+    pub reserver_base_ata: Box<InterfaceAccount<'info, TokenAccount>>,
 
     #[account(
         init_if_needed,
@@ -74,7 +90,7 @@ pub struct ClaimState<'info> {
         associated_token::mint = base_mint,
         associated_token::authority = buyer,
     )]
-    pub buyer_base_ata: Box<Account<'info, TokenAccount>>,
+    pub buyer_base_ata: Box<InterfaceAccount<'info, TokenAccount>>,
 
     #[account(
         init_if_needed,
@@ -86,6 +102,6 @@ pub struct ClaimState<'info> {
     pub user_info: Box<Account<'info, UserInfo>>,
 
     pub associated_token_program: Program<'info, AssociatedToken>,
-    pub token_program: Program<'info, Token>,
+    pub token_program: Program<'info, Token2022>,
     pub system_program: Program<'info, System>,
 }
