@@ -15,8 +15,8 @@ pub fn claim(ctx:Context<ClaimState>)->Result<()>{
     let pool_state = &mut ctx.accounts.pool_state;
     require!(pool_state.complete.eq(&true), LaunchElevenError::BondingCurveIncomplete);
 
-    let current_time = Clock::get()?.unix_timestamp;
-    require!(pool_state.end_time < current_time, LaunchElevenError::BondingCurveIncomplete);
+    // let current_time = Clock::get()?.unix_timestamp;
+    // require!(pool_state.end_time < current_time, LaunchElevenError::BondingCurveIncomplete);
 
     let user_info = &mut ctx.accounts.user_info;
     require!(user_info.slot > 0, LaunchElevenError::InsufficientFund);

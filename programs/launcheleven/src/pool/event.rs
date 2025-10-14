@@ -14,6 +14,7 @@ pub struct CreateEvent {
 pub struct TradeEvent {
     pub user: Pubkey,
     pub base_mint: Pubkey,
+    pub input_amount: u64,
     pub slot_amount: u64,
     pub sol_reserves: u64,
     pub timestamp: i64,

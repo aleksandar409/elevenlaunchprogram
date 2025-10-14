@@ -28,10 +28,15 @@ pub fn buy(ctx:Context<ABuy>, input: BuyInput)->Result<()>{
 
     let user_info = &mut ctx.accounts.user_info;
 
-    let slot_amount = input.amount.checked_div(pool_state.price_by_sol).unwrap();
+    let mut input_amount = input.amount;
+    if (pool_state.liquidity + input_amount > pool_state.hardcap) {
+        input_amount = pool_state.hardcap - pool_state.liquidity;
+    }
+
+    let slot_amount = input_amount.checked_div(pool_state.price_by_sol).unwrap();
 
     user_info.slot = user_info.slot + slot_amount;
-    pool_state.liquidity = pool_state.liquidity + input.amount;
+    pool_state.liquidity = pool_state.liquidity + input_amount;
 
     system_program::transfer(
         CpiContext::new(
@@ -40,12 +45,13 @@ pub fn buy(ctx:Context<ABuy>, input: BuyInput)->Result<()>{
                 from: ctx.accounts.buyer.to_account_info(),
                 to: ctx.accounts.vault.to_account_info(),
             })
-        , input.amount
+        , input_amount
     )?;
 
     emit!(TradeEvent {
         user: buyer.key(), 
         base_mint: pool_state.base_mint, 
+        input_amount: input_amount,
         slot_amount: slot_amount, 
         sol_reserves: pool_state.liquidity, 
         timestamp: Clock::get()?.unix_timestamp,
