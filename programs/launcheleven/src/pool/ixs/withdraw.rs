@@ -7,7 +7,8 @@ use crate::{
 use anchor_lang::{prelude::*, system_program};
 use anchor_spl::{
     associated_token::AssociatedToken,
-    token::{self, CloseAccount, Mint, Token, TokenAccount, Transfer},
+    token_2022::{self, SyncNative, Token2022, TransferChecked},
+    token_interface::{Mint, TokenAccount},
 };
 use std::str::FromStr;
 
@@ -25,16 +26,35 @@ pub fn withdraw(ctx: Context<AWithdrawState>) -> Result<()> {
     let token_program = ctx.accounts.token_program.to_account_info();
 
     // send tokens in pool
-    let pool_base_transfer_cpi_account = Transfer{
+    // let pool_base_transfer_cpi_account = Transfer{
+    //     from: ctx.accounts.reserver_base_ata.to_account_info(),
+    //     to: admin_base_ata.clone(),
+    //     authority: pool_state.to_account_info()
+    // };
+    // token::transfer(CpiContext::new_with_signer(token_program.clone(), pool_base_transfer_cpi_account, &[&[
+    //     PoolState::PREFIX_SEED,
+    //     pool_state.base_mint.as_ref(),
+    //     &[ctx.bumps.pool_state]
+    // ]]), pool_state.token_liq)?;
+    let pool_base_transfer_cpi_account = TransferChecked {
         from: ctx.accounts.reserver_base_ata.to_account_info(),
+        mint: ctx.accounts.base_mint.to_account_info(),
         to: admin_base_ata.clone(),
         authority: pool_state.to_account_info()
     };
-    token::transfer(CpiContext::new_with_signer(token_program.clone(), pool_base_transfer_cpi_account, &[&[
-        PoolState::PREFIX_SEED,
-        pool_state.base_mint.as_ref(),
-        &[ctx.bumps.pool_state]
-    ]]), pool_state.token_liq)?;
+
+    token_2022::transfer_checked(
+        CpiContext::new_with_signer(
+            token_program.clone(), 
+            pool_base_transfer_cpi_account, 
+            &[&[
+                PoolState::PREFIX_SEED,
+                pool_state.base_mint.as_ref(),
+                &[ctx.bumps.pool_state]
+            ]]),
+        pool_state.token_liq,
+        ctx.accounts.base_mint.decimals
+    )?;
 
     // send SOL in pool
     system_program::transfer(
@@ -88,7 +108,7 @@ pub struct AWithdrawState<'info> {
     #[account(
         mut,
     )]
-    pub base_mint: Box<Account<'info, Mint>>,
+    pub base_mint: Box<InterfaceAccount<'info, Mint>>,
 
     #[account(
         init_if_needed,
@@ -96,7 +116,7 @@ pub struct AWithdrawState<'info> {
         associated_token::mint = base_mint,
         associated_token::authority = pool_state,
     )]
-    pub reserver_base_ata: Box<Account<'info, TokenAccount>>,
+    pub reserver_base_ata: Box<InterfaceAccount<'info, TokenAccount>>,
 
     #[account(
         init_if_needed,
@@ -104,9 +124,9 @@ pub struct AWithdrawState<'info> {
         associated_token::mint = base_mint,
         associated_token::authority = admin,
     )]
-    pub admin_base_ata: Box<Account<'info, TokenAccount>>,
+    pub admin_base_ata: Box<InterfaceAccount<'info, TokenAccount>>,
 
     pub associated_token_program: Program<'info, AssociatedToken>,
-    pub token_program: Program<'info, Token>,
+    pub token_program: Program<'info, Token2022>,
     pub system_program: Program<'info, System>,
 }

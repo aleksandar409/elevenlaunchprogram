@@ -96,7 +96,7 @@ pub struct ABuy<'info> {
     pub vault: AccountInfo<'info>,
 
     #[account(address = pool_state.base_mint)]
-    pub base_mint: Box<Account<'info, Mint>>,
+    pub base_mint: Box<InterfaceAccount<'info, Mint>>,
     
     #[account(
         init_if_needed,
