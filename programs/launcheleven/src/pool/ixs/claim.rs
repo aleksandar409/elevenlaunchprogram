@@ -38,11 +38,18 @@ pub fn claim(ctx:Context<ClaimState>)->Result<()>{
         from: ctx.accounts.reserver_base_ata.to_account_info(),
         mint: ctx.accounts.base_mint.to_account_info(),
         to: ctx.accounts.buyer_base_ata.to_account_info(),
-        authority: buyer.clone(),
+        authority: pool_state.to_account_info()
     };
 
     token_2022::transfer_checked(
-        CpiContext::new(ctx.accounts.token_program.to_account_info(), base_transfer_cpi_accounts),
+        CpiContext::new_with_signer(
+            ctx.accounts.token_program.to_account_info(),
+            base_transfer_cpi_accounts, 
+            &[&[
+                PoolState::PREFIX_SEED,
+                pool_state.base_mint.as_ref(),
+                &[ctx.bumps.pool_state]
+            ]]),
         token_amount,
         ctx.accounts.base_mint.decimals
     )?;
