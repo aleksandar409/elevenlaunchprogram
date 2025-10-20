@@ -20,7 +20,7 @@ pub fn withdraw(ctx: Context<AWithdrawState>) -> Result<()> {
 
     require!(main_state.initialized.eq(&true), LaunchElevenError::Uninitialized);
     let pool_state = &ctx.accounts.pool_state;
-    require!(pool_state.complete.eq(&true), LaunchElevenError::BondingCurveIncomplete);
+    // require!(pool_state.complete.eq(&true), LaunchElevenError::BondingCurveIncomplete);
 
     let admin_base_ata = ctx.accounts.admin_base_ata.to_account_info();
     let token_program = ctx.accounts.token_program.to_account_info();

@@ -13,7 +13,7 @@ pub fn claim(ctx:Context<ClaimState>)->Result<()>{
     require!(main_state.initialized.eq(&true), LaunchElevenError::Uninitialized);
     
     let pool_state = &mut ctx.accounts.pool_state;
-    require!(pool_state.complete.eq(&true), LaunchElevenError::BondingCurveIncomplete);
+    // require!(pool_state.complete.eq(&true), LaunchElevenError::BondingCurveIncomplete);
 
     // let current_time = Clock::get()?.unix_timestamp;
     // require!(pool_state.end_time < current_time, LaunchElevenError::BondingCurveIncomplete);
